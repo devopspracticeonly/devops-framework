@@ -25,7 +25,7 @@ def fingerprints():
     return out
 
 def guard_release(f):
-    releases=json.loads(f.h("list","-n",NS,"--all","-o","json",capture=True))
+    releases=json.loads(f.h("list","-n",NS,"-o","json",capture=True) or "[]")
     for r in releases:
         if r["name"]==APP:
             fw.ensure(r["chart"].startswith("taskboard-"),"Foreign Helm release named taskboard")

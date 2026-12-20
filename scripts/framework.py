@@ -241,7 +241,7 @@ class Framework:
         ensure(mode in ("helm","gitops"), "Unknown ownership mode")
         self.assert_objects(app)
         if mode == "helm":
-            releases = json.loads(self.h("list", "-n", ns(app), "--all", "-o", "json", capture=True))
+            releases = json.loads(self.h("list", "-n", ns(app), "-o", "json", capture=True) or "[]")
             if any(x["name"] == app for x in releases):
                 self.h("uninstall", app, "-n", ns(app), "--wait", "--timeout", "3m")
         else:
