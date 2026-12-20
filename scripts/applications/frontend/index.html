@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taskboard | DevOps work tracker</title>
+<link rel="stylesheet" href="/styles.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header><div class="brand"><span class="brand-icon">✓</span> taskboard</div><span id="connection" class="connection" role="status">Checking API…</span></header>
+<main>
+<section class="intro"><div><p class="eyebrow">WORKSPACE</p><h1>Keep work moving.</h1><p>Track deployment tasks, incidents and everyday DevOps work in one place.</p></div><button id="refresh" class="secondary" type="button">↻ Refresh</button></section>
+<section class="summary" aria-label="Task statistics"><article><span>Total tasks</span><strong id="total">0</strong></article><article><span>Open tasks</span><strong id="open">0</strong></article><article><span>Completed</span><strong id="done">0</strong></article></section>
+<section class="panel"><h2>Add a task</h2><form id="newTask"><label for="title">Task title</label><div class="form-row"><input id="title" maxlength="160" required placeholder="e.g. Validate Kubernetes rollout" autocomplete="off"><button type="submit">Add task</button></div></form><p id="message" role="status" aria-live="polite"></p></section>
+<section class="panel"><div class="list-header"><h2>Your tasks</h2><select id="filter" aria-label="Filter tasks"><option value="all">All tasks</option><option value="open">Open</option><option value="done">Completed</option></select></div><ul id="tasks"></ul><p id="empty">Loading tasks…</p></section>
+<footer>Frontend · Python REST API · PostgreSQL</footer>
+</main></body></html>

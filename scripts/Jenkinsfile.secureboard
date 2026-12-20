@@ -1,0 +1,23 @@
+pipeline {
+    agent {
+        node {
+            label 'kind-windows'
+            customWorkspace 'C:/WS/devops-framework'
+        }
+    }
+    options { skipDefaultCheckout(true); disableConcurrentBuilds(); timestamps() }
+    stages {
+        stage('Checkout') { steps { checkout scm } }
+        stage('Precheck and Unit Tests') {
+            steps {
+                bat 'python scripts/framework.py precheck'
+                bat 'python -m unittest discover -s tests -v'
+                bat 'helm lint helm/secureboard-chart'
+            }
+        }
+        stage('Build and Load Images') { steps { bat 'python scripts/secureboard.py build' } }
+        stage('Helm Deployment') { steps { bat 'python scripts/secureboard.py deploy --skip-build' } }
+        stage('Verify Authentication and Full Stack') { steps { bat 'python scripts/secureboard.py verify' } }
+    }
+    post { success { echo 'Secureboard: http://secureboard.localhost:8086/' } }
+}

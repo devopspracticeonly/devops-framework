@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Secureboard – DevOps workspace</title><link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script></head>
+<body>
+<header><a class="brand" href="/"><span class="mark">S</span>Secureboard</a><span class="status"><i></i> DevOps workspace</span></header>
+<main>
+<section id="auth" class="auth-layout">
+  <div class="welcome"><span class="eyebrow">YOUR WORKSPACE</span><h1>Organize work.<br>Stay in control.</h1><p>Keep deployments, incidents and everyday tasks in one personal workspace.</p><div class="feature"><span>✓</span><p><strong>Private by account</strong><br>Only you can access your tasks.</p></div><div class="feature"><span>✓</span><p><strong>Persistent storage</strong><br>Your work is saved across restarts.</p></div></div>
+  <div class="auth-card"><div class="tabs"><button id="loginTab" class="active" type="button">Sign in</button><button id="registerTab" type="button">Create account</button></div><h2 id="authTitle">Welcome back</h2><p id="authPrompt">Sign in to access your workspace.</p><form id="authForm"><label for="username">User ID</label><input id="username" required autocomplete="username" minlength="3" maxlength="32" placeholder="rohit.devops"><label for="password">Password</label><div class="password-row"><input id="password" type="password" required autocomplete="current-password" maxlength="128" placeholder="Enter password"><button id="showPassword" class="ghost" type="button">Show</button></div><p id="passwordHint" hidden>Use at least 12 characters. Do not reuse your real account passwords in this lab.</p><button id="authSubmit" class="primary" type="submit">Sign in</button><p id="authMessage" class="message" role="status" aria-live="polite"></p></form></div>
+</section>
+<section id="dashboard" hidden>
+<div class="dash-heading"><div><span class="eyebrow">PERSONAL TASKS</span><h1>Hello, <span id="displayName"></span></h1><p>Plan, prioritize and complete your work.</p></div><div class="actions"><button id="refresh" class="ghost">Refresh</button><button id="logout" class="ghost">Sign out</button></div></div>
+<div class="stats"><article>Total<strong id="total">0</strong></article><article>Open<strong id="open">0</strong></article><article>Completed<strong id="done">0</strong></article></div>
+<section class="panel"><h2>New task</h2><form id="taskForm"><div class="task-form"><div><label for="title">Title</label><input id="title" required maxlength="160" placeholder="Validate deployment rollout"></div><div><label for="priority">Priority</label><select id="priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></div><button class="primary" type="submit">Add task</button></div></form><p id="taskMessage" class="message" role="status"></p></section>
+<section class="panel"><div class="list-head"><h2>Your tasks</h2><select id="filter" aria-label="Filter tasks"><option value="all">All tasks</option><option value="open">Open</option><option value="done">Completed</option></select></div><ul id="tasks"></ul><p id="empty" class="empty">No tasks yet.</p></section>
+</section>
+</main>
+<footer>Secureboard · Local DevOps practice application</footer>
+</body></html>

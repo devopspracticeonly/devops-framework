@@ -1,0 +1,18 @@
+frontend:
+  image: secureboard-ui:local
+  replicas: 2
+backend:
+  image: secureboard-api:local
+  replicas: 2
+database:
+  image: postgres:16-alpine
+  storage: 1Gi
+  storageClass: ""
+route:
+  host: secureboard.localhost
+service:
+  nodePort: null
+
+auth:
+  secureCookie: false
+  allowRegistration: true

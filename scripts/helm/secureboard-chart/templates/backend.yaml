@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: secureboard-api
+  labels:
+    secureboard.local/managed: "true"
+spec:
+  replicas: {{ .Values.backend.replicas }}
+  selector:
+    matchLabels: {app: secureboard-api}
+  template:
+    metadata:
+      labels: {app: secureboard-api}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: api
+          image: {{ .Values.backend.image | quote }}
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: DB_HOST, value: secureboard-db}
+            - name: COOKIE_SECURE
+              value: {{ .Values.auth.secureCookie | quote }}
+            - name: ALLOW_REGISTRATION
+              value: {{ .Values.auth.allowRegistration | quote }}
+          envFrom:
+            - secretRef: {name: secureboard-db-credentials}
+          ports:
+            - {name: http, containerPort: 8080}
+          startupProbe:
+            httpGet: {path: /live, port: http}
+            periodSeconds: 5
+            failureThreshold: 55
+          readinessProbe:
+            httpGet: {path: /api/health, port: http}
+            periodSeconds: 5
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet: {path: /live, port: http}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: secureboard-api
+  labels:
+    secureboard.local/managed: "true"
+spec:
+  type: ClusterIP
+  selector: {app: secureboard-api}
+  ports:
+    - {name: http, port: 8080, targetPort: http}

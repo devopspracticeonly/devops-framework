@@ -1,0 +1,33 @@
+global
+    log stdout format raw local0
+
+defaults
+    mode http
+    log global
+    option httplog
+    timeout connect 5s
+    timeout client 30s
+    timeout server 30s
+
+resolvers docker_dns
+    nameserver docker 127.0.0.11:53
+    resolve_retries 3
+    timeout resolve 1s
+    timeout retry 1s
+    hold valid 10s
+
+frontend web
+    bind *:80
+# @ROUTES@
+    default_backend unknown
+
+backend unknown
+    http-request return status 404 content-type text/plain string Unknown-host
+
+# @BACKENDS@
+
+listen statistics
+    bind *:8404
+    stats enable
+    stats uri /stats
+    stats refresh 5s

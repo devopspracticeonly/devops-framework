@@ -1,0 +1,9 @@
+{
+  "replicaCount": 2,
+  "image": {"repository": "nginx", "tag": "alpine", "pullPolicy": "IfNotPresent"},
+  "containerPort": 80,
+  "service": {"port": 80, "nodePort": null},
+  "route": {"host": "frontend.localhost"},
+  "health": {"path": "/"},
+  "monitoring": {"enabled": false}
+}

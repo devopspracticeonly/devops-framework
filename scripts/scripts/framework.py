@@ -106,6 +106,11 @@ class Framework:
 
     def k(self, *args, **kw): return run("kubectl", "--context", self.context, *args, **kw)
     def h(self, *args, **kw): return run("helm", "--kube-context", self.context, *args, **kw)
+    def list_releases(self, namespace):
+        version = self.h("version","--short",capture=True)
+        flags = ["--all"] if re.match(r"v3\.",version) else []
+        ensure(re.match(r"v[34]\.",version),"Unsupported Helm version: "+version)
+        return json.loads(self.h("list","-n",namespace,*flags,"-o","json",capture=True) or "[]")
     def namespaces(self):
         return {x["metadata"]["name"]: x["metadata"].get("labels", {}) for x in json.loads(self.k("get", "ns", "-o", "json", capture=True))["items"]}
     def owned(self, app, mode=None, create=False):
@@ -183,7 +188,7 @@ class Framework:
         run("docker", "logs", "--tail", "30", ALB, check=False)
         raise Error("Health check failed; inspect service endpoints and HAProxy target statistics")
     def deploy(self, app, vfile):
-        ensure(app != "taskboard", "Use scripts/deploy.sh --app taskboard or scripts/taskboard.py deploy")
+        ensure(app not in ("taskboard","secureboard"), "Use the dedicated full-stack deploy wrapper")
         v = config(app, vfile)
         self.check_config(app, v)
         self.owned(app, "helm", create=True)
@@ -211,7 +216,7 @@ class Framework:
         self.refresh()
         self.verify(app)
     def gitops(self, app, repo, revision):
-        ensure(app != "taskboard", "Taskboard uses its dedicated Helm chart and local image pipeline")
+        ensure(app not in ("taskboard","secureboard"), "Full-stack apps use dedicated Helm charts and local image pipelines")
         ensure(re.fullmatch(r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:\.git)?", repo), "Use a GitHub HTTPS repository URL without credentials")
         v = config(app)
         self.check_config(app, v)
@@ -241,7 +246,7 @@ class Framework:
         ensure(mode in ("helm","gitops"), "Unknown ownership mode")
         self.assert_objects(app)
         if mode == "helm":
-            releases = json.loads(self.h("list", "-n", ns(app), "-o", "json", capture=True) or "[]")
+            releases = self.list_releases(ns(app))
             if any(x["name"] == app for x in releases):
                 self.h("uninstall", app, "-n", ns(app), "--wait", "--timeout", "3m")
         else:

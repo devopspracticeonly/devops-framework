@@ -3,11 +3,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 target=scripts/framework.py
 # For the full-stack app, route the standard deployment command to its dedicated chart.
-if [[ ${2:-} == --app && ${3:-} == taskboard ]]; then
+if [[ ${2:-} == --app && ( ${3:-} == taskboard || ${3:-} == secureboard ) ]]; then
   case "${1:-}" in
     deploy|verify|rollback|cleanup)
-      action="$1"; shift 3
-      target=scripts/taskboard.py
+      action="$1"; app="$3"; shift 3
+      target="scripts/$app.py"
       set -- "$action" "$@"
       ;;
   esac

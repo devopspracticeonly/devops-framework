@@ -1,0 +1,23 @@
+# Reference only. Use register-gitops.sh to create the owned namespace and apply a correctly labeled Application.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: df-demo
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/YOUR_USER/devops-framework.git
+    targetRevision: main
+    path: helm/application-chart
+    helm:
+      releaseName: demo
+      valueFiles:
+        - ../../applications/demo/values.json
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: df-demo
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
