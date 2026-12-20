@@ -22,7 +22,9 @@ jobs:
       - run: python -m unittest discover -s tests
       - run: |
           for file in scripts/*.sh; do bash -n "$file"; done
+          helm lint helm/taskboard-chart
+          helm template taskboard helm/taskboard-chart -n df-taskboard > /tmp/taskboard.yaml
           for app in frontend checkout demo; do
-            helm lint helm/application -f "applications/$app/values.json"
-            helm template "$app" helm/application -n "df-$app" -f "applications/$app/values.json" > /tmp/"$app".yaml
+            helm lint helm/application-chart -f "applications/$app/values.json"
+            helm template "$app" helm/application-chart -n "df-$app" -f "applications/$app/values.json" > /tmp/"$app".yaml
           done

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: taskboard
+description: Three-tier DevOps task tracker, compatible with the local deployment framework
+type: application
+version: 0.1.0
+appVersion: "1.0"

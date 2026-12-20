@@ -23,3 +23,15 @@ monitoring:
   path: /metrics
   interval: 30s
   labels: {}
+config:
+  enabled: false
+  data: {}
+ingress:
+  enabled: false
+  className: ""
+  host: example.localhost
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70

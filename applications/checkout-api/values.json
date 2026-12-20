@@ -1,0 +1,9 @@
+{
+  "replicaCount": 2,
+  "image": {"repository": "checkout-api", "tag": "local", "pullPolicy": "IfNotPresent"},
+  "containerPort": 8080,
+  "service": {"port": 80, "nodePort": null},
+  "route": {"host": "checkout-api.localhost"},
+  "health": {"path": "/health"},
+  "monitoring": {"enabled": false}
+}

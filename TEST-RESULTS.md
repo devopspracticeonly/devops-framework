@@ -1,22 +1,11 @@
-# Packaging verification
+# Consolidated repository — packaging validation
 
-Verified in the provided Linux build workspace (Python 3.12). No connection was made to Rohit's Windows machine or Kind cluster.
+- PASS: 8 framework routing, input, port and ownership guard tests.
+- PASS: 4 Taskboard REST API tests with an in-memory store (CRUD, validation, missing resource and simulated database failure).
+- PASS: Bash script syntax, Python compilation and JavaScript syntax.
+- PASS: Standard deploy wrapper selects correct Taskboard and generic CLI.
+- PASS: Static JSON and non-templated YAML parsing.
+- NOT RUN: actual Helm rendering/lint, Docker image builds, HAProxy runtime syntax, PostgreSQL, Kubernetes rollouts, Jenkins, GitHub Actions, Argo CD, Prometheus and Grafana (live services/tools not available).
+- ConfigMap, Ingress and HPA are optional generic chart templates; tests do not render these Helm templates.
 
-| Check | Result |
-|---|---|
-| Python unit tests (8) | PASS: multiple host routes, IPv4 preference, unknown-host fallback, duplicate hostname rejection, invalid address/path/port rejection, sample values, namespace ownership/controller guard, NodePort conflict, and filtering foreign routes |
-| All Bash scripts parsed with bash -n | PASS |
-| Python scripts and sample application compilation | PASS |
-| All included JSON files parsed | PASS |
-| Static YAML parsed using PyYAML | PASS (does not include Go-templated Helm manifests) |
-| Sample HTTP server executed directly on Linux | PASS: /, /health, /metrics |
-| Deployment wrapper --help | PASS |
-| Helm lint / template, Kubernetes server-side validation | NOT RUN: Helm/kubectl unavailable |
-| Docker Compose, actual HAProxy configuration validation, IPv4 health checks | NOT RUN: Docker/HAProxy unavailable |
-| Windows Git Bash / native Python compatibility | NOT RUN on Windows |
-| Live NodePort allocation, Helm upgrade/rollback and cleanup | NOT RUN: no live cluster |
-| Jenkins, registry scan/push and GitHub Actions | NOT RUN: service/credentials unavailable |
-| Argo CD registration and exact revision sync | NOT RUN |
-| Prometheus scraping, alert and Grafana import | NOT RUN |
-
-The ZIP contains runtime validation and an on-machine smoke-test procedure in README.md. Start with the frontend app and then checkout before adding CI/CD. No actual user's infrastructure changes were made.
+All testing was local to the packaging workspace, no changes to the user's cluster. Runtime checks validate HAProxy syntax, Kubernetes status and HTTP CRUD. For migration see README.md.

@@ -7,7 +7,9 @@ metadata:
     app.kubernetes.io/managed-by: {{ .Release.Service }}
     devops.framework/managed: "true"
 spec:
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
   revisionHistoryLimit: 5
   selector:
     matchLabels:
@@ -28,6 +30,11 @@ spec:
         - name: app
           image: {{ printf "%s:%s" .Values.image.repository .Values.image.tag | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- if .Values.config.enabled }}
+          envFrom:
+            - configMapRef:
+                name: {{ .Release.Name }}
+          {{- end }}
           ports:
             - name: http
               containerPort: {{ .Values.containerPort }}

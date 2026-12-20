@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / "runtime"
-CHART = ROOT / "helm/application"
+CHART = ROOT / "helm/application-chart"
 LABEL = "devops.framework/managed"
 MODE = "devops.framework/mode"
 OWNER = "devops.framework/id"
@@ -55,11 +55,7 @@ def config(app, file=None):
 def render(routes, nodes):
     ensure(bool(nodes), "No Kind nodes found")
     for n in nodes: ensure(bool(re.fullmatch(r"[a-z0-9][a-z0-9-]*", n)), "Unsafe node name")
-    lines = ["global", "    log stdout format raw local0", "defaults", "    mode http", "    log global",
-             "    option httplog", "    timeout connect 5s", "    timeout client 30s", "    timeout server 30s",
-             "resolvers docker_dns", "    nameserver docker 127.0.0.11:53", "    resolve_retries 3",
-             "    timeout resolve 1s", "    timeout retry 1s", "    hold valid 10s",
-             "frontend web", "    bind *:80"]
+    lines = []
     seen = set()
     for app, host, port, health in sorted(routes):
         app_name(app)
@@ -68,14 +64,16 @@ def render(routes, nodes):
         seen.add(host)
         lines += [f"    acl route_{app} hdr(host),lower,field(1,:) -m str {host}",
                   f"    use_backend app_{app} if route_{app}"]
-    lines += ["    default_backend unknown", "backend unknown", "    http-request return status 404 content-type text/plain string Unknown-host"]
+    route_rules = "\n".join(lines)
+    lines = []
     for app, host, port, health in sorted(routes):
         lines += [f"backend app_{app}", "    balance roundrobin", f"    option httpchk GET {health}",
                   "    http-check expect status 200"]
         for n in nodes:
             lines.append(f"    server {n} {n}:{port} check inter 2s fall 3 rise 2 resolvers docker_dns resolve-prefer ipv4 init-addr last,libc,none")
-    lines += ["listen statistics", "    bind *:8404", "    stats enable", "    stats uri /stats", "    stats refresh 5s"]
-    return "\n".join(lines) + "\n"
+    template = (ROOT / "haproxy/haproxy.cfg.template").read_text(encoding="ascii")
+    ensure(template.count("# @ROUTES@")==1 and template.count("# @BACKENDS@")==1, "Invalid HAProxy template placeholders")
+    return template.replace("# @ROUTES@", route_rules).replace("# @BACKENDS@", "\n".join(lines))
 
 class Framework:
     def __init__(self, args):
@@ -152,7 +150,7 @@ class Framework:
         existing = run("docker", "ps", "-aq", "--filter", "label=com.docker.compose.project="+PROJECT, "--filter", "label=com.docker.compose.service=alb", capture=True)
         for cid in existing.splitlines():
             ensure(obj("docker", "inspect", cid)[0]["Config"]["Labels"].get("devops.framework.id") == self.id, "Compose project belongs to another workspace")
-    def compose(self, *args): return run("docker", "compose", "-p", PROJECT, "-f", ROOT/"compose.yaml", *args, env=self.env)
+    def compose(self, *args): return run("docker", "compose", "-p", PROJECT, "-f", ROOT/"docker-compose.yml", *args, env=self.env)
     def refresh(self):
         self.guard_alb()
         routes = self.routes()
@@ -185,6 +183,7 @@ class Framework:
         run("docker", "logs", "--tail", "30", ALB, check=False)
         raise Error("Health check failed; inspect service endpoints and HAProxy target statistics")
     def deploy(self, app, vfile):
+        ensure(app != "taskboard", "Use scripts/deploy.sh --app taskboard or scripts/taskboard.py deploy")
         v = config(app, vfile)
         self.check_config(app, v)
         self.owned(app, "helm", create=True)
@@ -196,7 +195,7 @@ class Framework:
         self.refresh()
         self.verify(app)
     def assert_objects(self, app):
-        for resource in ("deployment", "service"):
+        for resource in ("deployment", "service", "configmap", "ingress", "hpa"):
             result = self.k("-n", ns(app), "get", resource, app, "--ignore-not-found", "-o", "json", capture=True)
             if result:
                 ensure(json.loads(result)["metadata"].get("labels", {}).get(LABEL) == "true", "Refusing foreign resource "+resource+"/"+app)
@@ -212,6 +211,7 @@ class Framework:
         self.refresh()
         self.verify(app)
     def gitops(self, app, repo, revision):
+        ensure(app != "taskboard", "Taskboard uses its dedicated Helm chart and local image pipeline")
         ensure(re.fullmatch(r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:\.git)?", repo), "Use a GitHub HTTPS repository URL without credentials")
         v = config(app)
         self.check_config(app, v)
@@ -220,7 +220,7 @@ class Framework:
         existing = self.k("-n", "argocd", "get", "application", "df-"+app, "--ignore-not-found", "-o", "json", capture=True)
         if existing: ensure(json.loads(existing)["metadata"].get("labels", {}).get(OWNER)==self.id, "Existing Argo app is not owned")
         spec = {"apiVersion":"argoproj.io/v1alpha1","kind":"Application","metadata":{"name":"df-"+app,"namespace":"argocd","labels":{LABEL:"true",OWNER:self.id}},
-            "spec":{"project":"default","source":{"repoURL":repo,"targetRevision":revision,"path":"helm/application",
+            "spec":{"project":"default","source":{"repoURL":repo,"targetRevision":revision,"path":"helm/application-chart",
                 "helm":{"releaseName":app,"valueFiles":["../../applications/"+app+"/values.json"]}},
                 "destination":{"server":"https://kubernetes.default.svc","namespace":ns(app)},
                 "syncPolicy":{"automated":{"prune":False,"selfHeal":True}}}}
@@ -250,7 +250,7 @@ class Framework:
                 meta=json.loads(a)["metadata"]
                 ensure(meta.get("labels",{}).get(OWNER)==self.id and not meta.get("finalizers"), "Foreign Argo app or cascading finalizer; manual review required")
                 self.k("-n","argocd","delete","application","df-"+app,"--wait=true")
-            self.k("-n",ns(app),"delete","deployment,service",app,"--ignore-not-found")
+            self.k("-n",ns(app),"delete","deployment,service,configmap,ingress,hpa",app,"--ignore-not-found")
             if self.k("get","crd","servicemonitors.monitoring.coreos.com",capture=True,check=False) is not None:
                 sm=self.k("-n",ns(app),"get","servicemonitor",app,"--ignore-not-found","-o","json",capture=True)
                 if sm:
