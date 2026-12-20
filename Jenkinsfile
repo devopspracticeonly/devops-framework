@@ -5,34 +5,19 @@ pipeline {
             customWorkspace 'C:/WS/devops-framework'
         }
     }
-    options {
-        skipDefaultCheckout(true)
-        disableConcurrentBuilds()
-        timestamps()
-    }
+    options { skipDefaultCheckout(true); disableConcurrentBuilds(); timestamps() }
     stages {
-        stage('Checkout') {
-            steps { checkout scm }
-        }
+        stage('Checkout') { steps { checkout scm } }
         stage('Precheck and Unit Tests') {
             steps {
                 bat 'python scripts/framework.py precheck'
                 bat 'python -m unittest discover -s tests -v'
-                bat 'helm lint helm/taskboard-chart'
+                bat 'helm lint helm/college-chart'
             }
         }
-        stage('Build and Load Images') {
-            steps { bat 'python scripts/taskboard.py build' }
-        }
-        stage('Helm Deployment') {
-            steps { bat 'python scripts/taskboard.py deploy --skip-build' }
-        }
-        stage('Verify Full Stack') {
-            steps { bat 'python scripts/taskboard.py verify' }
-        }
+        stage('Build and Load Images') { steps { bat 'python scripts/college.py build' } }
+        stage('Helm Deployment') { steps { bat 'python scripts/college.py deploy --skip-build' } }
+        stage('Verify Student Portal') { steps { bat 'python scripts/college.py verify' } }
     }
-    post {
-        success { echo 'Taskboard: http://taskboard.localhost:8086/' }
-        failure { echo 'See console output; no unrelated workloads will be removed.' }
-    }
+    post { success { echo 'College portal: http://college.localhost:8086/ — demo credentials in private local runtime file.' } }
 }

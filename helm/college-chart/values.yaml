@@ -1,0 +1,18 @@
+frontend:
+  image: college-ui:local
+  replicas: 2
+backend:
+  image: college-api:local
+  replicas: 2
+database:
+  image: postgres:16-alpine
+  storage: 1Gi
+  storageClass: ""
+route:
+  host: college.localhost
+service:
+  nodePort: null
+
+auth:
+  secureCookie: false
+  

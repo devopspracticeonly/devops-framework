@@ -1,17 +1,13 @@
-# Consolidated repository — packaging validation
+# Validation of College-only source archive
 
-- PASS: 8 framework routing, input, port and ownership guard tests.
-- PASS: 4 Taskboard REST API tests with an in-memory store (CRUD, validation, missing resource and simulated database failure).
-- PASS: Bash script syntax, Python compilation and JavaScript syntax.
-- PASS: Standard deploy wrapper selects correct Taskboard and generic CLI.
-- PASS: Static JSON and non-templated YAML parsing.
-- NOT RUN: actual Helm rendering/lint, Docker image builds, HAProxy runtime syntax, PostgreSQL, Kubernetes rollouts, Jenkins, GitHub Actions, Argo CD, Prometheus and Grafana (live services/tools not available).
-- ConfigMap, Ingress and HPA are optional generic chart templates; tests do not render these Helm templates.
+## Passed in the packaging environment
+- 14 offline Python tests, including student API authentication, record isolation, marks data, password hashing, HAProxy route rendering, ownership guards, namespace and port collision checks, Helm 3/4 release-list arguments, existing DB Secret preservation and missing DB credentials/identity rejection.
+- Python bytecode syntax compilation; Bash syntax; JavaScript syntax; JSON and non-templated YAML parsing.
+- CLI help dispatch to the College-only entry point and rejection of a different app.
+- Verified College frontend/backend source, Helm chart, Jenkinsfile, Compose and HAProxy template are byte-for-byte unchanged from the recovered original. Dockerfiles still reference included files; backend requirements retain the original psycopg[binary]==3.2.6 pin, installed in the image build. The offline tests use a fake student data store.
+- No unrelated application source or deployment templates are bundled. Shared service discovery remains generic to preserve routes for other live owned applications.
 
-All testing was local to the packaging workspace, no changes to the user's cluster. Runtime checks validate HAProxy syntax, Kubernetes status and HTTP CRUD. For migration see README.md.
+## Not run
+Helm CLI lint/template, Docker image build or pulls, Python dependency installation, PostgreSQL schema/persistence integration, actual Kind deployment and HAProxy reload, browser rendering, Jenkins, GitHub Actions, live Prometheus/Grafana. The packaging environment does not have Docker, Kind, kubectl, Helm or psycopg. Run the README prechecks, Helm lint and deployment on Windows. No live infrastructure was connected to or changed.
 
-## Secureboard extension
-- PASS: offline REST authentication, registration/duplicate rejection, password-salt verification, CSRF custom header rejection, account-private task ownership, logout revocation using fake data store.
-- PASS: Helm 3/4 release list flag selection mock tests.
-- PASS: frontend JS syntax and Python compilation, Bash dispatch to the new app, static YAML parse and archive validation.
-- NOT RUN: real database lockout/expiry/persistence, browser rendering, Docker image pull/build, Helm rendering/lint, live Kind/HAProxy/Jenkins, external tunnel or security penetration tests. Local runtime verification is provided. Do not treat this as production-ready authentication.
+The package is a fictional local student management demo, not a security-audited production records system.

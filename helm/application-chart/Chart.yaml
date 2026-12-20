@@ -1,6 +1,0 @@
-apiVersion: v2
-name: application
-description: Isolated reusable HTTP application chart for the local Kind lab
-type: application
-version: 0.1.0
-appVersion: "1.0"

@@ -9,8 +9,8 @@
     }
   ],
   "id": null,
-  "uid": "df-local-app-health",
-  "title": "DevOps Framework | Application health",
+  "uid": "df-college-health",
+  "title": "College Portal | Application health",
   "schemaVersion": 39,
   "version": 1,
   "refresh": "15s",
@@ -36,7 +36,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "kube_deployment_status_replicas_available{namespace=~\"df-.*\"}",
+          "expr": "kube_deployment_status_replicas_available{namespace=\"df-college\"}",
           "legendFormat": "{{namespace}} {{pod}} {{deployment}}",
           "datasource": {
             "type": "prometheus",
@@ -67,7 +67,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "kube_deployment_spec_replicas{namespace=~\"df-.*\"}",
+          "expr": "kube_deployment_spec_replicas{namespace=\"df-college\"}",
           "legendFormat": "{{namespace}} {{pod}} {{deployment}}",
           "datasource": {
             "type": "prometheus",
@@ -98,69 +98,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "increase(kube_pod_container_status_restarts_total{namespace=~\"df-.*\"}[15m])",
-          "legendFormat": "{{namespace}} {{pod}} {{deployment}}",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_PROMETHEUS}"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {},
-        "overrides": []
-      },
-      "options": {}
-    },
-    {
-      "id": 4,
-      "type": "timeseries",
-      "title": "Metrics target UP",
-      "gridPos": {
-        "x": 12,
-        "y": 8,
-        "w": 12,
-        "h": 8
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${DS_PROMETHEUS}"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "up{namespace=~\"df-.*\"}",
-          "legendFormat": "{{namespace}} {{pod}} {{deployment}}",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_PROMETHEUS}"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {},
-        "overrides": []
-      },
-      "options": {}
-    },
-    {
-      "id": 5,
-      "type": "timeseries",
-      "title": "Demo application gauge",
-      "gridPos": {
-        "x": 0,
-        "y": 16,
-        "w": 12,
-        "h": 8
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${DS_PROMETHEUS}"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "demo_up{namespace=~\"df-.*\"}",
+          "expr": "increase(kube_pod_container_status_restarts_total{namespace=\"df-college\"}[15m])",
           "legendFormat": "{{namespace}} {{pod}} {{deployment}}",
           "datasource": {
             "type": "prometheus",
@@ -180,7 +118,7 @@
       "title": "CPU cores",
       "gridPos": {
         "x": 12,
-        "y": 16,
+        "y": 8,
         "w": 12,
         "h": 8
       },
@@ -191,7 +129,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (namespace,pod) (rate(container_cpu_usage_seconds_total{namespace=~\"df-.*\",container!=\"\",container!=\"POD\"}[5m]))",
+          "expr": "sum by (namespace,pod) (rate(container_cpu_usage_seconds_total{namespace=\"df-college\",container!=\"\",container!=\"POD\"}[5m]))",
           "legendFormat": "{{namespace}} {{pod}} {{deployment}}",
           "datasource": {
             "type": "prometheus",

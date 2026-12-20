@@ -1,4 +1,0 @@
-# Secureboard PostgreSQL
-The database container is the official postgres:16-alpine image, deployed by helm/secureboard-chart with a persistent 1 GiB PVC. The backend initializes users, sessions and tasks tables with an advisory lock. Each account has a unique salt and PBKDF2-HMAC-SHA256 password hash. Random session tokens are hashed before storage and expire after eight hours. Tasks have a foreign key to the account and all queries filter by its ID. No database credentials or user passwords are committed.
-
-The chart generates a separate secret and database from the original Taskboard. The database schema is initialized by applications/backend/secureboard/app.py, the authoritative implementation. Do not manually run schema changes on existing data. PostgreSQL is single replica; this is a lab, not a production database deployment.

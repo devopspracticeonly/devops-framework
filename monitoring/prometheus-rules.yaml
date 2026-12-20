@@ -1,29 +1,29 @@
-# Optional Taskboard availability rules; apply only if Prometheus Operator
-# selects rules in df-taskboard and kube-state-metrics is available.
+# Optional College availability rules; apply only if Prometheus Operator
+# selects rules in df-college and kube-state-metrics is available.
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
-  name: df-taskboard-availability
-  namespace: df-taskboard
+  name: df-college-availability
+  namespace: df-college
 spec:
   groups:
-    - name: taskboard-availability
+    - name: college-availability
       rules:
-        - alert: TaskboardFrontendUnavailable
-          expr: kube_deployment_status_replicas_available{namespace="df-taskboard",deployment="taskboard"} == 0
+        - alert: CollegeFrontendUnavailable
+          expr: kube_deployment_status_replicas_available{namespace="df-college",deployment="college"} == 0
           for: 2m
           labels: {severity: critical}
           annotations:
-            summary: No ready Taskboard frontend replicas
-        - alert: TaskboardAPIUnavailable
-          expr: kube_deployment_status_replicas_available{namespace="df-taskboard",deployment="taskboard-api"} == 0
+            summary: No ready College frontend replicas
+        - alert: CollegeAPIUnavailable
+          expr: kube_deployment_status_replicas_available{namespace="df-college",deployment="college-api"} == 0
           for: 2m
           labels: {severity: critical}
           annotations:
-            summary: No ready Taskboard API replicas
-        - alert: TaskboardDatabaseUnavailable
-          expr: kube_statefulset_status_replicas_ready{namespace="df-taskboard",statefulset="taskboard-db"} == 0
+            summary: No ready College API replicas
+        - alert: CollegeDatabaseUnavailable
+          expr: kube_statefulset_status_replicas_ready{namespace="df-college",statefulset="college-db"} == 0
           for: 2m
           labels: {severity: critical}
           annotations:
-            summary: Taskboard PostgreSQL replica not ready
+            summary: College PostgreSQL replica not ready
