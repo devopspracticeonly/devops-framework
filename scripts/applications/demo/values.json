@@ -1,9 +1,0 @@
-{
-  "replicaCount": 2,
-  "image": {"repository": "framework-demo", "tag": "local", "pullPolicy": "IfNotPresent"},
-  "containerPort": 8080,
-  "service": {"port": 80, "nodePort": null},
-  "route": {"host": "demo.localhost"},
-  "health": {"path": "/health"},
-  "monitoring": {"enabled": false}
-}

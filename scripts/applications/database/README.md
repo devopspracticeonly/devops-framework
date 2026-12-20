@@ -1,2 +1,0 @@
-# PostgreSQL
-The full-stack Helm chart deploys the official postgres:16-alpine image as a single StatefulSet with a 1 GiB persistent claim. There is no custom DB image to build. The backend creates the tasks table idempotently at startup and uses parameterized SQL. The deployment script creates the credentials Secret only if absent. Never commit database credentials. See helm/taskboard-chart/templates/database.yaml and scripts/taskboard.py.

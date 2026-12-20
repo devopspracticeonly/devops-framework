@@ -136,3 +136,19 @@ Rollback requires revision and retained images, does not undo DB contents. Clean
 ## 6. Verification scope
 
 12 offline unit tests passed (framework routing/guards and Taskboard REST API with a fake store). JavaScript syntax and Bash/Python syntax checked. Docker, Helm, live Kubernetes, PostgreSQL, Jenkins, Argo CD, Prometheus and Grafana were unavailable for end-to-end verification. See TEST-RESULTS.md. This is a local lab, not production security or HA.
+
+## 7. New authenticated application: Secureboard
+
+Secureboard is a separate three-tier application, not an upgrade of the original Taskboard. It has its own namespace df-secureboard, route secureboard.localhost, PostgreSQL PVC, database secret, and Jenkinsfile.secureboard. Existing Taskboard source and release remain unchanged. User IDs are normalized to lowercase; passwords are salted PBKDF2-HMAC-SHA256 hashes. Registration, login/logout, task creation, completion, deletion, priority and account-private access are included. No demo passwords are hardcoded.
+
+See [Secureboard deployment and authentication guide](docs/secureboard-guide.md).
+
+```bash
+bash scripts/precheck.sh
+bash scripts/deploy.sh --app secureboard
+bash scripts/verify.sh --app secureboard
+```
+
+Open http://secureboard.localhost:8086/ and create your account. For Jenkins, create a separate pipeline using Script Path Jenkinsfile.secureboard, keeping the existing Taskboard or generic pipeline intact.
+
+The root README above describes the original framework; use the Secureboard guide when deploying the new authenticated app. This release includes a Helm 3/4 version-aware release-list check.
