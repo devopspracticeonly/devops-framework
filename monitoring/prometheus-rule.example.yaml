@@ -1,0 +1,18 @@
+# Optional: adjust labels to match your existing Prometheus ruleSelector.
+# Apply only to your own application's namespace, not to monitoring.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: df-demo-health
+  namespace: df-demo
+spec:
+  groups:
+    - name: df-demo
+      rules:
+        - alert: FrameworkDemoTargetMissing
+          expr: absent(up{namespace="df-demo",service="demo"} == 1)
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: No successfully scraped demo target (check ServiceMonitor discovery too)

@@ -1,0 +1,9 @@
+{
+  "replicaCount": 2,
+  "image": {"repository": "httpd", "tag": "2.4-alpine", "pullPolicy": "IfNotPresent"},
+  "containerPort": 80,
+  "service": {"port": 80, "nodePort": null},
+  "route": {"host": "checkout.localhost"},
+  "health": {"path": "/"},
+  "monitoring": {"enabled": false}
+}

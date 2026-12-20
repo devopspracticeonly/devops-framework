@@ -1,0 +1,28 @@
+name: Validate framework
+on:
+  pull_request:
+  push:
+    paths:
+      - 'scripts/**'
+      - 'helm/**'
+      - 'applications/**'
+      - 'tests/**'
+      - '.github/workflows/validate.yaml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: azure/setup-helm@v4
+      - run: python -m unittest discover -s tests
+      - run: |
+          for file in scripts/*.sh; do bash -n "$file"; done
+          for app in frontend checkout demo; do
+            helm lint helm/application -f "applications/$app/values.json"
+            helm template "$app" helm/application -n "df-$app" -f "applications/$app/values.json" > /tmp/"$app".yaml
+          done
